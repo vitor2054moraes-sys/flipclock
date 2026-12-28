@@ -6,7 +6,7 @@
 
 html, body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;   /* dvh: desconta a barra do navegador no celular */
   background: #000;
   color: #f2f2f2;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -14,7 +14,7 @@ html, body {
 
 .wrap {
   max-width: 1100px;
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;
   margin: 0 auto;
   padding: 24px 16px 48px;
   display: flex;
@@ -40,7 +40,6 @@ html, body {
   cursor: pointer;
   transition: .15s;
 }
-.tab:hover  { color: #f2f2f2; border-color: #666; }
 .tab.active { background: #f2f2f2; color: #000; border-color: #f2f2f2; }
 
 .panel { display: none; flex-direction: column; align-items: center; gap: 24px; }
@@ -167,13 +166,18 @@ button {
   color: #f2f2f2;
   font-size: 15px;
   cursor: pointer;
+  touch-action: manipulation;   /* tocar depressa (voltas) não aproxima a tela */
   transition: .15s;
 }
-button:hover  { border-color: #666; background: #262626; }
+/* Mouse por cima, só com mouse: no toque, a cor ficaria presa no botão até tocar em outro lugar. */
+@media (hover: hover) and (pointer: fine) {
+  button:hover { border-color: #666; background: #262626; }
+  .tab:not(.active):hover { color: #f2f2f2; border-color: #666; }
+  button.primary:hover { background: #fff; }
+}
 button:active { transform: translateY(1px); }
 
 button.primary { background: #f2f2f2; color: #000; border-color: #f2f2f2; }
-button.primary:hover { background: #fff; }
 button.danger  { border-color: #7a2222; color: #ff8a8a; }
 
 .timer-inputs input {
@@ -220,8 +224,10 @@ button.danger  { border-color: #7a2222; color: #ff8a8a; }
 }
 
 /* ---------- TELA CHEIA (relógio de mesa): só o relógio, o maior possível ---------- */
-body.cheia .topo, body.cheia #clock .controls { opacity: 0; transition: opacity .3s; }
-body.cheia .topo:hover, body.cheia #clock .controls:hover, body.cheia #clock .controls:focus-within { opacity: 1; }
+/* Os botões somem; mexer o mouse, tocar na tela ou usar o teclado os mostra por 3 s (script.js, mostrarBotoes). */
+body.cheia:not(.mexeu) .topo, body.cheia:not(.mexeu) #clock .controls { opacity: 0; }
+body.cheia .topo, body.cheia #clock .controls { transition: opacity .3s; }
+body.cheia:not(.mexeu) { cursor: none; }
 body.cheia .flip-card { --h: min(40vh, 34vw); width: min(46vh, 40vw); font-size: min(32vh, 28vw); }
 body.cheia .seconds { font-size: min(8vh, 6vw); }
 

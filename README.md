@@ -10,7 +10,7 @@ puro — fundo escuro, números brancos e animação de virada 3D real. O nome v
 - **Relógio** — flip 3D real nas horas e minutos, segundos estáticos ao lado
 - **Formato 12h / 24h** — alternância com indicador AM/PM, preferência salva no navegador
 - **Data** embaixo do relógio e **tela cheia** (relógio de mesa: as plaquinhas ficam enormes e a tela fica acesa,
-  onde o navegador deixa)
+  onde o navegador deixa). Em tela cheia os botões somem: toque na tela ou mexa o mouse para vê-los
 - **Cronômetro** — precisão de centésimos, pausa/retomada e registro de voltas
 - **Temporizador** — entrada manual (hh:mm:ss) e presets rápidos (1, 5, 10, 25 min)
 - **Alarme** — bip-bip-bip no estilo clássico, gerado via Web Audio API (sem arquivos de áudio), com vibração e o

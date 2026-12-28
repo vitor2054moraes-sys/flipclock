@@ -144,7 +144,22 @@ document.addEventListener("fullscreenchange", async () => {
     if (cheia) trava = await navigator.wakeLock?.request("screen");
     else { await trava?.release(); trava = null; }
   } catch { trava = null; }
+  if (cheia) mostrarBotoes();
 });
+
+// Em tela cheia os botões ficam escondidos: mexer o mouse, tocar na tela ou usar o teclado os mostra por 3 segundos.
+let esconder = null, soMostrou = false;
+const naCheia = (classe) => document.body.classList.contains(classe);
+function mostrarBotoes() {
+  if (!naCheia("cheia")) return;
+  document.body.classList.add("mexeu");
+  clearTimeout(esconder);
+  esconder = setTimeout(() => document.body.classList.remove("mexeu"), 3000);
+}
+for (const gesto of ["pointermove", "keydown"]) document.addEventListener(gesto, (e) => { if (e.pointerType !== "touch") mostrarBotoes(); });
+// O toque que mostra os botões não aperta nenhum: ninguém aperta o que não vê.
+document.addEventListener("pointerdown", () => { soMostrou = naCheia("cheia") && !naCheia("mexeu"); mostrarBotoes(); });
+document.addEventListener("click", (e) => { if (soMostrou) { soMostrou = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
 mostrarFormato();
 tickClock();
