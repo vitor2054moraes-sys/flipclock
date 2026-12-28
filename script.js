@@ -26,6 +26,7 @@ function abrirPainel(id) {
     t.setAttribute("aria-selected", String(ativa));
   }
   for (const p of document.querySelectorAll(".panel")) p.classList.toggle("active", p.id === id);
+  arrumarMesa();
 }
 for (const t of document.querySelectorAll(".tab")) t.addEventListener("click", () => abrirPainel(t.dataset.panel));
 
@@ -128,42 +129,56 @@ on("formatToggle", () => {
   tickClock();
 });
 
-// Tela cheia (relógio de mesa) e a tela acesa enquanto isso, onde o navegador deixa.
-let trava = null;
-on("telaCheia", async () => {
+// Tela cheia, com a tela acesa enquanto isso, onde o navegador deixa.
+const corpo = document.body.classList;
+let cheia = false, trava = null;
+async function acender() {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch { /* o navegador não deixou */ }
-});
-document.addEventListener("fullscreenchange", async () => {
-  const cheia = Boolean(document.fullscreenElement);
-  $("telaCheia").textContent = cheia ? "Sair da tela cheia" : "Tela cheia";
-  document.body.classList.toggle("cheia", cheia);
-  try {
-    if (cheia) trava = await navigator.wakeLock?.request("screen");
+    if (cheia && !document.hidden) trava = await navigator.wakeLock?.request("screen");
     else { await trava?.release(); trava = null; }
   } catch { trava = null; }
-  if (cheia) mostrarBotoes();
-});
-
-// Em tela cheia os botões ficam escondidos: mexer o mouse, tocar na tela ou usar o teclado os mostra por 3 segundos.
-let esconder = null, soMostrou = false;
-const naCheia = (classe) => document.body.classList.contains(classe);
-function mostrarBotoes() {
-  if (!naCheia("cheia")) return;
-  document.body.classList.add("mexeu");
-  clearTimeout(esconder);
-  esconder = setTimeout(() => document.body.classList.remove("mexeu"), 3000);
 }
+function ligarCheia(sim) {
+  cheia = sim;
+  $("telaCheia").textContent = cheia ? "Sair da tela cheia" : "Tela cheia";
+  arrumarMesa();
+  acender();
+}
+on("telaCheia", async () => {
+  const pagina = document.documentElement;
+  if (!pagina.requestFullscreen) { ligarCheia(!cheia); return; }   // iPhone: as barras do navegador ficam, mas o relógio cresce
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await pagina.requestFullscreen();
+  } catch { /* o navegador não deixou */ }
+});
+document.addEventListener("fullscreenchange", () => ligarCheia(Boolean(document.fullscreenElement)));
+document.addEventListener("visibilitychange", acender);   // quem sai e volta: a tela continua acesa
+
+// Relógio de mesa: em tela cheia, ou com o celular deitado, os botões somem e o relógio ocupa a tela toda (style.css).
+// Tocar na tela, mexer o mouse ou usar o teclado mostra os botões por 3 segundos.
+const deitado = matchMedia("(orientation: landscape) and (max-height: 500px) and (any-pointer: coarse)");
+let esconder = null, soMostrou = false;
+function arrumarMesa() {
+  corpo.toggle("mesa", cheia || (deitado.matches && painelAberto === "clock"));
+  mostrarBotoes();
+}
+function mostrarBotoes() {
+  if (!corpo.contains("mesa")) return;
+  corpo.add("mexeu");
+  clearTimeout(esconder);
+  esconder = setTimeout(() => corpo.remove("mexeu"), 3000);
+}
+deitado.addEventListener("change", arrumarMesa);
 for (const gesto of ["pointermove", "keydown"]) document.addEventListener(gesto, (e) => { if (e.pointerType !== "touch") mostrarBotoes(); });
 // O toque que mostra os botões não aperta nenhum: ninguém aperta o que não vê.
-document.addEventListener("pointerdown", () => { soMostrou = naCheia("cheia") && !naCheia("mexeu"); mostrarBotoes(); });
+document.addEventListener("pointerdown", () => { soMostrou = corpo.contains("mesa") && !corpo.contains("mexeu"); mostrarBotoes(); });
 document.addEventListener("click", (e) => { if (soMostrou) { soMostrou = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
 mostrarFormato();
 tickClock();
 setInterval(tickClock, 250);
+arrumarMesa();
 
 /* ==========================================================
    2. CRONÔMETRO
@@ -281,6 +296,7 @@ function tmToggle() {
       btn.textContent = "Iniciar";
       btn.classList.add("primary");
       $("tmStop").classList.remove("hidden");
+      abrirPainel("timer");                    // o botão de calar o alarme fica à vista
       beeper.start();
     }
     tmRender();

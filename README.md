@@ -9,13 +9,14 @@ puro — fundo escuro, números brancos e animação de virada 3D real. O nome v
 
 - **Relógio** — flip 3D real nas horas e minutos, segundos estáticos ao lado
 - **Formato 12h / 24h** — alternância com indicador AM/PM, preferência salva no navegador
-- **Data** embaixo do relógio e **tela cheia** (relógio de mesa: as plaquinhas ficam enormes e a tela fica acesa,
-  onde o navegador deixa). Em tela cheia os botões somem: toque na tela ou mexa o mouse para vê-los
+- **Relógio de mesa** — deite o celular e o relógio cresce até ocupar a tela. Os botões somem depois de 3 segundos: toque
+  na tela para vê-los. O botão **Tela cheia** faz o mesmo em qualquer posição e deixa a tela acesa, onde o navegador deixa
+- **Data** embaixo do relógio
 - **Cronômetro** — precisão de centésimos, pausa/retomada e registro de voltas
 - **Temporizador** — entrada manual (hh:mm:ss) e presets rápidos (1, 5, 10, 25 min)
 - **Alarme** — bip-bip-bip no estilo clássico, gerado via Web Audio API (sem arquivos de áudio), com vibração e o
-  aviso no título da aba
-- **Responsivo** — tipografia fluida com `clamp()`, funciona de celular a monitor 4K
+  aviso no título da aba. Ao tocar, o temporizador abre sozinho, com o botão de parar à vista
+- **Responsivo** — o número é sempre o maior que cabe, do celular mais estreito ao monitor grande
 - **Zero dependências** — nenhum framework, nenhum build, nenhum pacote
 
 ---
@@ -63,10 +64,10 @@ Edite as variáveis no topo do `style.css`:
 
 ```css
 :root {
-  --bg:      #000;     /* fundo da página     */
-  --card:    #101010;  /* cor do cartão       */
-  --card-hi: #1a1a1a;  /* brilho superior     */
-  --txt:     #f2f2f2;  /* cor dos números     */
+  --fundo: #000;         /* fundo da página */
+  --cartao: #1c1c1c;     /* as plaquinhas */
+  --texto: #f2f2f2;      /* os números */
+  --apagado: #888;       /* segundos, AM/PM e a marca */
 }
 ```
 
