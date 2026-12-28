@@ -23,6 +23,8 @@ html, body {
   gap: 28px;
 }
 
+button, input { font-family: inherit; }   /* sem isto, o navegador usa outra letra neles */
+
 /* ---------- TOPO ---------- */
 .topo { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .marca { margin: 0; color: #888; font-size: 13px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
@@ -62,7 +64,6 @@ html, body {
   height: var(--h);
   border-radius: 16px;
   background: #1c1c1c;
-  box-shadow: 0 10px 30px rgba(0,0,0,.6);
   font-size: 190px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -217,10 +218,11 @@ button.danger  { border-color: #7a2222; color: #ff8a8a; }
 }
 
 @media (max-width: 400px) {
-  .flip-card { --h: 116px; width: 140px; font-size: 90px; }
+  .flip-card { --h: 116px; width: min(140px, 41vw); font-size: min(90px, 26vw); }
   .seconds { font-size: 26px; }
   .digital { font-size: 40px; padding: 14px 18px; }
-  .tab { padding: 10px 16px; }
+  .tabs { gap: 6px; }
+  .tab { padding: 10px clamp(8px, 3.4vw, 16px); font-size: clamp(13px, 4.1vw, 15px); }
 }
 
 /* ---------- TELA CHEIA (relógio de mesa): só o relógio, o maior possível ---------- */
